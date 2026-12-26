@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Милый кошачий квест для Риты в цветах тиффани">
+<meta name="theme-color" content="#0ABAB5">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Квест Риты">
+<title>Кошачий квест для Риты 🐾</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='16' rx='6' ry='5' fill='%230ABAB5'/%3E%3Ccircle cx='6' cy='10' r='2.4' fill='%230ABAB5'/%3E%3Ccircle cx='10' cy='7' r='2.4' fill='%230ABAB5'/%3E%3Ccircle cx='14' cy='7' r='2.4' fill='%230ABAB5'/%3E%3Ccircle cx='18' cy='10' r='2.4' fill='%230ABAB5'/%3E%3C/svg%3E">
+
+<!-- Шрифты грузим НЕ блокирующе -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700;900&family=Nunito:wght@600;800;900&display=swap" media="print" onload="this.media='all'">
+
+<style>
+:root{
+  --tiffany:#0ABAB5;
+  --tiffany-light:#81D8D0;
+  --tiffany-pale:#D7F5F2;
+  --tiffany-ghost:#EFFCFB;
+  --coral:#FF7B93;
+  --peach:#FFD6BA;
+  --sun:#FFE066;
+  --ink:#1F3535;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Nunito',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(135deg,#E8FCFA 0%,#FFFDF8 48%,#FFF1E8 100%);
+  min-height:100vh;
+  min-height:100dvh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,.font-cute{font-family:'Comfortaa',cursive}
+button,input{font:inherit}
+button{
+  -webkit-appearance:none;appearance:none;
+  touch-action:manipulation;
+  cursor:pointer;
+}
+[tabindex="-1"]:focus,.title:focus{outline:none}
+svg{display:block}
+
+/* Фон */
+#bgCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:block}
+
+/* Каркас */
+.app-shell{
+  position:relative;z-index:10;
+  width:100%;max-width:780px;margin:0 auto;
+  padding:12px;
+  padding-top:max(12px, env(safe-area-inset-top));
+  padding-bottom:max(14px, env(safe-area-inset-bottom));
+}
+.glass-card{
+  background:rgba(255,255,255,0.88);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:2px solid rgba(129,216,208,0.45);
+  border-radius:26px;
+  box-shadow:0 20px 50px rgba(10,186,181,0.16), inset 0 1px 0 rgba(255,255,255,0.9);
+  padding:16px;
+  display:flex;flex-direction:column;gap:12px;
+  min-height:82vh;min-height:82dvh;
+}
+
+/* Верхняя панель */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{
+  display:flex;align-items:center;gap:8px;
+  font-family:'Comfortaa',cursive;font-weight:800;
+  color:var(--tiffany);font-size:.95rem;line-height:1.1;
+}
+.brand svg{width:28px;height:28px;flex:none}
+.top-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  width:44px;height:44px;border-radius:14px;border:1.5px solid var(--tiffany-pale);
+  background:#fff;color:var(--tiffany);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:1.1rem;cursor:pointer;
+  transition:transform .15s ease, background .2s ease;
+}
+.icon-btn:hover{background:var(--tiffany-ghost)}
+.icon-btn:active{transform:scale(.94)}
+
+/* Прогресс */
+.chrome{display:flex;flex-direction:column;align-items:center;gap:4px}
+.paws,.stickers{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.paw-dot{opacity:.22;transition:opacity .3s, transform .3s;color:var(--tiffany);display:inline-flex}
+.paw-dot.done{opacity:1}
+.paw-dot.cur{opacity:.95;transform:scale(1.22)}
+.sticker{opacity:.2;filter:grayscale(1);transition:opacity .35s ease, filter .35s ease, transform .35s ease;font-size:1rem;line-height:1}
+.sticker.got{opacity:1;filter:none;transform:scale(1.12)}
+.step-text{font-size:.75rem;font-weight:800;letter-spacing:.03em;color:#6B8888;margin:0}
+
+/* Экран */
+.screen{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:8px 0 4px;min-height:0;
+}
+.screen-inner{
+  width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;
+}
+
+/* Тексты */
+.title{
+  font-family:'Comfortaa',cursive;
+  font-size:clamp(1.35rem,4.6vw,1.9rem);
+  font-weight:900;color:var(--ink);margin:0;line-height:1.2;
+}
+.lead{color:#5E7A7A;font-size:.95rem;line-height:1.55;max-width:44ch;margin:0}
+.lead-sm{color:#5E7A7A;font-size:.9rem;line-height:1.5;max-width:44ch;margin:0}
+.fine{font-size:.75rem;color:#7C9696;margin:0}
+.count{font-size:.9rem;font-weight:800;color:var(--tiffany);margin:0}
+.hint{font-size:.82rem;font-weight:700;color:#6B8888;margin:0;min-height:1.3em}
+
+/* Кнопки */
+.btn-primary{
+  background:linear-gradient(135deg,#0ABAB5 0%,#2AD1C8 100%);
+  color:#fff;border:none;border-radius:999px;font-weight:900;
+  padding:14px 28px;min-height:50px;
+  box-shadow:0 12px 24px rgba(10,186,181,0.34), inset 0 -3px 0 rgba(0,0,0,0.12);
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+.btn-primary:active{transform:translateY(1px) scale(.98)}
+.btn-primary:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+.btn-lg{font-size:1.05rem;padding:15px 32px}
+.btn-next{font-size:1rem}
+.btn-ghost{
+  background:#fff;color:var(--tiffany);
+  border:2px solid var(--tiffany-light);
+  border-radius:999px;font-weight:800;padding:12px 22px;min-height:46px;
+  transition:transform .15s ease, background .2s ease;
+}
+.btn-ghost:active{transform:scale(.97)}
+.btn-primary:focus-visible,.btn-ghost:focus-visible,
+.tile-btn:focus-visible,.ptile:focus-visible,.word-btn:focus-visible,
+.dpad-btn:focus-visible,.icon-btn:focus-visible{
+  outline:3px solid var(--tiffany);outline-offset:3px;
+}
+
+/* Герой-котик */
+.hero-cat,.final-cat{position:relative;display:inline-block;cursor:pointer}
+.hero-cat svg{width:clamp(120px,32vh,165px);height:auto}
+.final-cat svg{width:clamp(110px,30vh,155px);height:auto}
+
+/* Сетки плиток */
+.grid-4{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+  width:100%;max-width:380px;margin-top:4px;
+}
+.grid-3{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  width:100%;max-width:400px;
+}
+.tile-btn{
+  position:relative;border-radius:20px;
+  background:linear-gradient(180deg,#FFFFFF 0%,#F2FCFB 100%);
+  border:2px solid #D3F2EF;
+  box-shadow:0 6px 14px rgba(10,186,181,0.10), inset 0 -3px 0 #D8F3F0;
+  cursor:pointer;transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  display:flex;align-items:center;justify-content:center;
+  aspect-ratio:1;font-size:1.75rem;user-select:none;-webkit-user-select:none;
+  padding:0;
+}
+.tile-btn:active{transform:scale(.96)}
+.tile-btn.found{
+  background:linear-gradient(135deg,#B8F2EE,#D7F5F2);
+  border-color:var(--tiffany);
+  box-shadow:0 0 0 3px rgba(10,186,181,0.28);
+  cursor:default;
+}
+.tile-btn.found::after{
+  content:'✓';position:absolute;top:6px;right:8px;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--tiffany);color:#fff;font-size:.75rem;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+}
+.tile-btn.tile-auto{
+  aspect-ratio:auto;flex-direction:column;gap:6px;
+  padding:12px 8px;min-height:84px;
+}
+.food-emoji{font-size:1.8rem;line-height:1}
+.food-name{font-size:.75rem;font-weight:800;color:#3B5555}
+
+@keyframes wiggle{
+  0%,100%{transform:translateX(0) rotate(0)}
+  25%{transform:translateX(-6px) rotate(-4deg)}
+  75%{transform:translateX(6px) rotate(4deg)}
+}
+.wiggle{animation:wiggle .38s ease}
+
+/* Пазл */
+.puzzle-wrap{
+  display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);
+  gap:8px;width:min(310px,86vw);aspect-ratio:1;
+  padding:10px;border-radius:26px;
+  background:linear-gradient(135deg,#D7F5F2,#FFF3EB);
+  box-shadow:inset 0 2px 10px rgba(10,186,181,0.18);
+}
+.ptile{
+  border-radius:18px;border:3px solid #fff;padding:0;
+  background-size:200% 200%;background-repeat:no-repeat;
+  cursor:pointer;box-shadow:0 6px 12px rgba(0,0,0,0.12);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.ptile.selected{
+  border-color:var(--tiffany);
+  box-shadow:0 0 0 4px rgba(10,186,181,0.45), 0 8px 18px rgba(10,186,181,0.3);
+  transform:scale(.96);
+}
+
+/* Лабиринт */
+.maze-grid{
+  display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);
+  gap:5px;width:min(330px,86vw);aspect-ratio:1;
+  padding:10px;border-radius:24px;
+  background:linear-gradient(135deg,#D7F5F2,#FFE9DD);
+}
+.cell{
+  border-radius:12px;background:#FFFFFF;
+  box-shadow:inset 0 -2px 0 #E2F4F2;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.35rem;transition:background .2s;min-height:0;
+}
+.cell.wall{background:linear-gradient(135deg,#71C7C0,#4AAEA7);box-shadow:inset 0 -3px 0 #358B85}
+.cell.cat{background:#FFE3D3;box-shadow:0 0 0 2px var(--tiffany)}
+.cell.goal{background:#FFF3B0}
+.dpad{
+  display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,52px);
+  gap:8px;justify-content:center;margin-top:2px;
+}
+.dpad-btn{
+  width:100%;height:100%;border-radius:16px;border:2px solid var(--tiffany-pale);
+  background:#fff;color:var(--tiffany);font-size:1.25rem;font-weight:900;
+  box-shadow:0 5px 0 #D3F2EF;
+  transition:transform .1s, box-shadow .1s;
+}
+.dpad-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #D3F2EF}
+
+/* Слова */
+.slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:440px}
+.words{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:440px;margin-top:4px}
+.word-btn{
+  border:2px solid #D3F2EF;border-radius:16px;background:#fff;
+  padding:10px 18px;font-weight:800;font-size:.95rem;color:var(--ink);
+  box-shadow:0 4px 0 #DDF6F3;cursor:pointer;min-height:44px;
+  transition:transform .14s ease, background .2s ease;
+}
+.word-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #DDF6F3}
+.word-btn.used{opacity:.35;background:#D7F5F2;pointer-events:none;box-shadow:none}
+.slot-pill{
+  min-width:74px;min-height:44px;border-radius:14px;
+  border:2px dashed var(--tiffany-light);background:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:4px 12px;font-weight:800;color:var(--tiffany);font-size:.95rem;
+  transition:all .2s ease;
+}
+.slot-pill.filled{
+  border-style:solid;border-color:var(--tiffany);
+  background:linear-gradient(135deg,#E1FAF8,#D0F5F2);
+  box-shadow:0 4px 10px rgba(10,186,181,0.18);
+}
+
+/* Футер экрана */
+.footer{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0}
+.footer-box{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px}
+.footer-msg{color:var(--tiffany);font-weight:800;font-size:.92rem;margin:0}
+
+/* Финал */
+.final-wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.final-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:4px}
+.lucky-card{
+  border-radius:20px;border:2px dashed #57CFC9;
+  background:linear-gradient(180deg,#EFFCFB,#D7F5F2);
+  padding:16px 24px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  max-width:min(300px,100%);
+  box-shadow:inset 0 2px 6px rgba(10,186,181,.08);
+}
+.lucky-num{
+  font-family:'Comfortaa',cursive;font-size:3rem;font-weight:900;
+  color:var(--tiffany);letter-spacing:.12em;line-height:1;
+}
+.lucky-title{font-size:.85rem;color:#547070;margin:0;font-weight:800}
+.lucky-sub{font-size:.78rem;color:#6E8A8A;margin:0}
+
+/* Плавающие сердечки */
+@keyframes floatUp{to{transform:translateY(-160px) scale(1.3);opacity:0}}
+.floating-heart{position:absolute;pointer-events:none;font-size:1.4rem;animation:floatUp 1.5s ease-out forwards}
+
+/* Toast */
+.toast{
+  position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom, 0px));
+  transform:translateX(-50%);
+  background:#0ABAB5;color:#fff;padding:10px 18px;border-radius:999px;
+  font-weight:800;font-size:.88rem;box-shadow:0 10px 24px rgba(10,186,181,.4);
+  z-index:9999;transition:opacity .4s ease;max-width:92vw;text-align:center;
+}
+
+/* Модальное окно (замена window.confirm) */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(31,53,53,.38);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;
+  z-index:9998;padding:20px;
+}
+.modal{
+  background:#fff;border-radius:22px;border:2px solid var(--tiffany-pale);
+  box-shadow:0 20px 50px rgba(10,186,181,.25);
+  padding:20px;max-width:340px;width:100%;
+  display:flex;flex-direction:column;gap:14px;text-align:center;
+}
+.modal p{margin:0;font-weight:700;color:var(--ink);font-size:.95rem;line-height:1.45}
+.modal-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* Адаптив под маленькие экраны */
+@media (max-width:420px){
+  .glass-card{padding:12px;border-radius:22px}
+  .brand{font-size:.85rem}
+  .brand svg{width:24px;height:24px}
+  .screen-inner{gap:14px}
+  .grid-4,.grid-3{gap:8px}
+  .tile-btn{font-size:1.5rem;border-radius:16px}
+  .tile-btn.tile-auto{min-height:76px}
+  .food-emoji{font-size:1.6rem}
+  .dpad{grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,46px);gap:7px}
+  .lucky-num{font-size:2.6rem}
+  .word-btn{padding:10px 14px;font-size:.9rem}
+  .slot-pill{min-width:64px;font-size:.9rem}
+  .btn-primary{padding:13px 24px}
+}
+@media (max-width:340px){
+  .grid-4{gap:6px}
+  .tile-btn{font-size:1.35rem}
+  .brand span{display:none}
+}
+
+/* Уважение к reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<div class="app-shell">
+  <div class="glass-card">
+
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <ellipse cx="12" cy="16" rx="6" ry="5"/>
+          <circle cx="6" cy="10" r="2.4"/><circle cx="10" cy="7" r="2.4"/>
+          <circle cx="14" cy="7" r="2.4"/><circle cx="18" cy="10" r="2.4"/>
+        </svg>
+        <span>Кошачий квест Риты</span>
+      </div>
+      <div class="top-actions">
+        <button id="soundBtn" class="icon-btn" type="button" aria-label="Включить звук" aria-pressed="false">🔈</button>
+        <button id="resetBtn" class="icon-btn" type="button" aria-label="Сбросить квест">↻</button>
+      </div>
+    </header>
+
+    <div class="chrome">
+      <div id="progress" class="paws" aria-hidden="true"></div>
+      <div id="stickers" class="stickers" aria-hidden="true"></div>
+      <p id="stepText" class="step-text" aria-live="polite"></p>
+    </div>
+
+    <main id="screen" class="screen"></main>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================== КОНФИГ ==================== */
+var CONFIG = {
+  name: 'Рита',
+  cat: 'Барсик',
+  catGen: 'Барсика',
+  lucky: '88'
+};
+var STORAGE_KEY = 'rita-tiffany-cat-quest-v4';
+var state = { step: 0, sound: false };
+var currentCleanup = null;
+var motionOK = true;
+try{ motionOK = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+
+/* ==================== УТИЛИТЫ ==================== */
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+  });
+}
+function shuffle(arr){
+  for (var i = arr.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function pawSVG(){
+  return '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">' +
+    '<ellipse cx="12" cy="16" rx="6" ry="5"/>' +
+    '<circle cx="6" cy="10" r="2.4"/><circle cx="10" cy="7" r="2.4"/>' +
+    '<circle cx="14" cy="7" r="2.4"/><circle cx="18" cy="10" r="2.4"/></svg>';
+}
+function toast(msg){
+  try{
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function(){ t.style.opacity = '0'; }, 2200);
+    setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 2700);
+  }catch(e){}
+}
+function floatHearts(container, count){
+  if (!container) return;
+  count = count || 4;
+  for (var k = 0; k < count; k++){
+    (function(delay){
+      setTimeout(function(){
+        var h = document.createElement('span');
+        h.className = 'floating-heart';
+        h.textContent = ['💙','💎','✨','🐾','☀️'][Math.floor(Math.random() * 5)];
+        h.style.left = (25 + Math.random() * 50) + '%';
+        h.style.bottom = '28%';
+        container.appendChild(h);
+        setTimeout(function(){ if (h.parentNode) h.parentNode.removeChild(h); }, 1600);
+      }, delay);
+    })(k * 85);
+  }
+}
+
+/* ==================== ОПЦИОНАЛЬНЫЕ БИБЛИОТЕКИ (асинхронно) ==================== */
+function loadScript(src){
+  try{
+    var s = document.createElement('script');
+    s.src = src; s.async = true;
+    s.onerror = function(){};
+    document.head.appendChild(s);
+  }catch(e){}
+}
+loadScript('https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js');
+loadScript('https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js');
+
+/* ==================== ЗВУК ==================== */
+var audioCtx = null;
+function getCtx(){
+  try{
+    if (audioCtx){
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function sfx(freq, dur, type, vol){
+  if (!state.sound) return;
+  try{
+    var ctx = getCtx(); if (!ctx) return;
+    freq = freq || 660; dur = dur || 0.12; type = type || 'sine'; vol = vol || 0.045;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime);
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + dur + 0.02);
+  }catch(e){}
+}
+function purrSfx(){
+  if (!state.sound) return;
+  try{
+    var ctx = getCtx(); if (!ctx) return;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    var lfo = ctx.createOscillator(), lg = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = 64;
+    lfo.frequency.value = 26; lg.gain.value = 24;
+    lfo.connect(lg); lg.connect(o.frequency);
+    g.gain.value = 0.06;
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); lfo.start();
+    setTimeout(function(){ try{ o.stop(); lfo.stop(); }catch(e){} }, 850);
+  }catch(e){}
+}
+
+/* ==================== CONFETTI ==================== */
+function fireConfetti(opts){
+  if (!motionOK || !window.confetti) return;
+  try{ window.confetti(opts); }catch(e){}
+}
+
+/* ==================== ФОНОВЫЙ CANVAS (DPR + поворот) ==================== */
+(function initBgCanvas(){
+  var canvas = document.getElementById('bgCanvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  var w = 0, h = 0, parts = [];
+  var reduce = !motionOK;
+  var mouse = { x: -999, y: -999 };
+
+  function resize(){
+    w = window.innerWidth;
+    h = window.innerHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(w * dpr));
+    canvas.height = Math.max(1, Math.round(h * dpr));
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function makeParts(){
+    parts = [];
+    var colors = ['#0ABAB5','#81D8D0','#FFC9D4','#FFE066','#B8F2EE'];
+    var count = w < 480 ? 20 : 34;
+    for (var i = 0; i < count; i++){
+      parts.push({
+        x: Math.random() * w, y: Math.random() * h,
+        r: 4 + Math.random() * 9,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: -0.25 - Math.random() * 0.55,
+        color: colors[i % colors.length],
+        alpha: 0.16 + Math.random() * 0.22,
+        type: i % 3
+      });
+    }
+  }
+
+  function draw(){
+    if (!w || !h) return;
+    ctx.clearRect(0, 0, w, h);
+    for (var i = 0; i < parts.length; i++){
+      var p = parts[i];
+      var dx = p.x - mouse.x, dy = p.y - mouse.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120){
+        p.x += (dx / (dist || 1)) * 1.2;
+        p.y += (dy / (dist || 1)) * 1.2;
+      }
+      p.x += p.vx; p.y += p.vy;
+      if (p.y < -30){ p.y = h + 20; p.x = Math.random() * w; }
+      if (p.x < -30) p.x = w + 20;
+      if (p.x > w + 30) p.x = -20;
+
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      if (p.type === 0){
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      } else if (p.type === 1){
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.r, p.r * 0.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(p.x - p.r * 0.7, p.y - p.r * 0.7, p.r * 0.35, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y - p.r, p.r * 0.35, 0, Math.PI * 2);
+        ctx.arc(p.x + p.r * 0.7, p.y - p.r * 0.7, p.r * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        for (var s = 0; s < 8; s++){
+          var rad = s % 2 === 0 ? p.r : p.r * 0.42;
+          var ang = (s * Math.PI) / 4;
+          var sx = p.x + Math.cos(ang) * rad;
+          var sy = p.y + Math.sin(ang) * rad;
+          if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function loop(){
+    draw();
+    if (!reduce) requestAnimationFrame(loop);
+  }
+
+  resize();
+  makeParts();
+  loop();
+
+  var t = null;
+  function onResize(){
+    clearTimeout(t);
+    t = setTimeout(function(){
+      resize();
+      parts.forEach(function(p){
+        if (p.x > w) p.x = Math.random() * w;
+        if (p.y > h) p.y = Math.random() * h;
+      });
+      if (reduce) draw();
+    }, 120);
+  }
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+  window.addEventListener('mousemove', function(e){ mouse.x = e.clientX; mouse.y = e.clientY; });
+  window.addEventListener('touchmove', function(e){
+    if (e.touches && e.touches[0]){
+      mouse.x = e.touches[0].clientX;
+      mouse.y = e.touches[0].clientY;
+    }
+  }, { passive: true });
+})();
+
+/* ==================== КОТИК SVG ==================== */
+function catSVG(size){
+  size = size || 150;
+  return '' +
+  '<svg viewBox="0 0 160 168" width="' + size + '" height="' + Math.round(size * 1.05) + '" role="img" aria-label="Котик ' + escapeHtml(CONFIG.cat) + '" style="filter:drop-shadow(0 12px 18px rgba(10,186,181,0.22))">' +
+    '<ellipse cx="80" cy="146" rx="48" ry="16" fill="#B8F2EE" opacity=".6"/>' +
+    '<ellipse cx="80" cy="138" rx="42" ry="22" fill="#E8B488"/>' +
+    '<path d="M122 138 Q148 120 140 92" stroke="#F2C9A0" stroke-width="10" stroke-linecap="round" fill="none"/>' +
+    '<path d="M36 54 L28 10 L72 36 Z" fill="#F2C9A0" stroke="#E2B287" stroke-width="2"/>' +
+    '<path d="M124 54 L132 10 L88 36 Z" fill="#F2C9A0" stroke="#E2B287" stroke-width="2"/>' +
+    '<path d="M43 48 L39 23 L63 38 Z" fill="#FFB8C6"/>' +
+    '<path d="M117 48 L121 23 L97 38 Z" fill="#FFB8C6"/>' +
+    '<circle cx="80" cy="76" r="46" fill="#F6D2AC" stroke="#E2B287" stroke-width="2"/>' +
+    '<path d="M72 36 L74 50 M80 34 L80 48 M88 36 L86 50" stroke="#DF9F6B" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<ellipse class="cat-eye" cx="62" cy="73" rx="8" ry="10" fill="#223333"/>' +
+    '<ellipse class="cat-eye" cx="98" cy="73" rx="8" ry="10" fill="#223333"/>' +
+    '<circle cx="65" cy="69" r="3" fill="#fff"/><circle cx="101" cy="69" r="3" fill="#fff"/>' +
+    '<path d="M80 87 l-6 -5 h12 z" fill="#FF7B93"/>' +
+    '<path d="M80 87 q-8 9 -14 3" stroke="#223333" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+    '<path d="M80 87 q8 9 14 3" stroke="#223333" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="47" cy="90" r="8" fill="#FF9EB5" opacity=".55"/>' +
+    '<circle cx="113" cy="90" r="8" fill="#FF9EB5" opacity=".55"/>' +
+    '<path d="M22 80 L51 85 M22 92 L51 92 M22 104 L51 98" stroke="#B7967C" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M138 80 L109 85 M138 92 L109 92 M138 104 L109 98" stroke="#B7967C" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M46 112 Q80 128 114 112" stroke="#0ABAB5" stroke-width="8" stroke-linecap="round" fill="none"/>' +
+    '<circle cx="80" cy="124" r="8" fill="#FFD60A" stroke="#D4A900" stroke-width="2"/>' +
+    '<circle cx="77" cy="121" r="2.2" fill="#FFF"/><circle cx="80" cy="127" r="1.8" fill="#9A7400"/>' +
+  '</svg>';
+}
+
+/* ==================== ПОРТРЕТ ДЛЯ ПАЗЛА (BASE64) ==================== */
+var PUZZLE_SVG = '' +
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'>" +
+  "<defs>" +
+    "<linearGradient id='g1' x1='0' y1='0' x2='1' y2='1'>" +
+      "<stop offset='0%' stop-color='#B8F2EE'/><stop offset='55%' stop-color='#D7F5F2'/><stop offset='100%' stop-color='#FFE3D3'/>" +
+    "</linearGradient>" +
+  "</defs>" +
+  "<rect width='200' height='200' fill='url(#g1)'/>" +
+  "<circle cx='26' cy='28' r='6' fill='#FFE066'/><circle cx='172' cy='34' r='5' fill='#FF7B93'/>" +
+  "<circle cx='30' cy='168' r='5' fill='#0ABAB5' opacity='.5'/><circle cx='170' cy='164' r='6' fill='#FFE066'/>" +
+  "<ellipse cx='100' cy='178' rx='54' ry='14' fill='#81D8D0' opacity='.5'/>" +
+  "<ellipse cx='100' cy='164' rx='46' ry='24' fill='#E8B488'/>" +
+  "<path d='M44 72 L34 14 L90 46 Z' fill='#F6D2AC' stroke='#E2B287' stroke-width='2'/>" +
+  "<path d='M156 72 L166 14 L110 46 Z' fill='#F6D2AC' stroke='#E2B287' stroke-width='2'/>" +
+  "<path d='M53 64 L47 29 L78 49 Z' fill='#FFB8C6'/>" +
+  "<path d='M147 64 L153 29 L122 49 Z' fill='#FFB8C6'/>" +
+  "<circle cx='100' cy='96' r='56' fill='#F6D2AC' stroke='#E2B287' stroke-width='2.5'/>" +
+  "<path d='M90 46 L92 64 M100 44 L100 62 M110 46 L108 64' stroke='#DF9F6B' stroke-width='4' stroke-linecap='round'/>" +
+  "<ellipse cx='78' cy='92' rx='10' ry='13' fill='#223333'/>" +
+  "<ellipse cx='122' cy='92' rx='10' ry='13' fill='#223333'/>" +
+  "<circle cx='82' cy='87' r='3.5' fill='#fff'/><circle cx='126' cy='87' r='3.5' fill='#fff'/>" +
+  "<path d='M100 110 l-7 -6 h14 z' fill='#FF7B93'/>" +
+  "<path d='M100 110 q-9 10 -16 4' stroke='#223333' stroke-width='3' fill='none' stroke-linecap='round'/>" +
+  "<path d='M100 110 q9 10 16 4' stroke='#223333' stroke-width='3' fill='none' stroke-linecap='round'/>" +
+  "<circle cx='60' cy='114' r='9' fill='#FF9EB5' opacity='.55'/>" +
+  "<circle cx='140' cy='114' r='9' fill='#FF9EB5' opacity='.55'/>" +
+  "<path d='M58 140 Q100 160 142 140' stroke='#0ABAB5' stroke-width='10' stroke-linecap='round' fill='none'/>" +
+  "<circle cx='100' cy='155' r='10' fill='#FFD60A' stroke='#D4A900' stroke-width='2.5'/>" +
+  "<path d='M100 18 L112 34 L128 24 L120 44 L80 44 L72 24 L88 34 Z' fill='#FFD60A' stroke='#D4A900' stroke-width='2'/>" +
+"</svg>";
+
+var PUZZLE_URL = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(PUZZLE_SVG)));
+var POSITIONS = ['0% 0%', '100% 0%', '0% 100%', '100% 100%'];
+
+/* ==================== ПРОГРЕСС / НАКЛЕЙКИ ==================== */
+var STICKERS = ['🧶','🐟','🧩','🧭','🔍','☀️','💎'];
+
+function renderChrome(){
+  var prog = document.getElementById('progress');
+  if (prog){
+    var h = '';
+    for (var i = 1; i <= 7; i++){
+      h += '<span class="paw-dot' + (i < state.step ? ' done' : '') + (i === state.step ? ' cur' : '') + '">' + pawSVG() + '</span>';
+    }
+    prog.innerHTML = h;
+  }
+
+  var completed = state.step === 0 ? 0 : (state.step === 7 ? 7 : state.step - 1);
+  var st = document.getElementById('stickers');
+  if (st){
+    var sh = '';
+    for (var k = 0; k < 7; k++){
+      sh += '<span class="sticker' + (k < completed ? ' got' : '') + '" title="' +
+        (k < completed ? 'Наклейка получена' : 'Наклейка за шаг ' + (k + 1)) + '">' + STICKERS[k] + '</span>';
+    }
+    st.innerHTML = sh;
+  }
+
+  var txt = document.getElementById('stepText');
+  if (txt){
+    txt.textContent = state.step === 0 ? 'Готовы начать?' :
+      (state.step === 7 ? 'Финиш! Открытка для Риты 💙' : 'Шаг ' + state.step + ' из 7');
+  }
+  try{
+    document.title = state.step === 0
+      ? 'Кошачий квест для Риты 🐾'
+      : (state.step === 7 ? 'Ура! Открытка для Риты 💙' : 'Шаг ' + state.step + ' из 7 · Кошачий квест');
+  }catch(e){}
+}
+
+/* ==================== FOOTER «ДАЛЬШЕ» ==================== */
+function showNext(msg, cb){
+  var f = document.getElementById('footer');
+  if (!f) return;
+  f.innerHTML = '<div class="footer-box">' +
+    '<p class="footer-msg">' + escapeHtml(msg) + '</p>' +
+    '<button id="nextBtn" class="btn-primary btn-next" type="button">Дальше →</button></div>';
+  var btn = f.querySelector('#nextBtn');
+  var clicked = false;
+  btn.addEventListener('click', function(){
+    if (clicked) return;
+    clicked = true;
+    btn.disabled = true;
+    sfx(920, 0.1);
+    cb();
+  });
+  try{
+    if (motionOK && window.gsap){
+      gsap.fromTo(btn, { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'back.out(1.7)' });
+    }
+  }catch(e){}
+  try{ btn.focus({ preventScroll: true }); }catch(e){}
+}
+
+/* ==================== STATE ==================== */
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({ step: state.step, sound: state.sound })); }catch(e){}
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    var s = JSON.parse(raw);
+    if (typeof s.step !== 'number' || s.step < 0 || s.step > 7) return null;
+    return { step: s.step, sound: !!s.sound };
+  }catch(e){ return null; }
+}
+
+/* ==================== НАВИГАЦИЯ ==================== */
+function go(step){
+  if (typeof currentCleanup === 'function'){
+    try{ currentCleanup(); }catch(e){}
+  }
+  currentCleanup = null;
+
+  if (!SCREENS[step]) step = 0;
+  state.step = step;
+  saveState();
+  renderChrome();
+
+  var root = document.getElementById('screen');
+  if (!root) return;
+  var def = SCREENS[step]();
+  root.innerHTML = '<div id="screenInner" class="screen-inner">' + def.html + '</div>';
+
+  if (def.mount){
+    try{ currentCleanup = def.mount(root) || null; }catch(e){ currentCleanup = null; }
+  }
+
+  var inner = root.querySelector('#screenInner');
+  try{
+    if (motionOK && window.gsap && inner){
+      gsap.fromTo(inner, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power2.out' });
+    }
+  }catch(e){}
+
+  try{ window.scrollTo({ top: 0, behavior: motionOK ? 'smooth' : 'auto' }); }
+  catch(e){ try{ window.scrollTo(0, 0); }catch(e2){} }
+
+  var h = root.querySelector('h1, h2');
+  if (h){
+    h.setAttribute('tabindex', '-1');
+    try{ h.focus({ preventScroll: true }); }catch(e){}
+  }
+}
+
+/* ==================== ЭКРАНЫ ==================== */
+var SCREENS = {};
+
+/* --- 0. Старт --- */
+SCREENS[0] = function(){
+  return {
+    html:
+      '<div id="heroCat" class="hero-cat" title="Погладь ' + escapeHtml(CONFIG.catGen) + '">' + catSVG(165) + '</div>' +
+      '<h1 class="title">Привет, ' + escapeHtml(CONFIG.name) + '! 💙</h1>' +
+      '<p class="lead">' +
+        escapeHtml(CONFIG.cat) + ' уже в бирюзовом ошейнике и ждёт тебя. Пройди 7 милых испытаний в цветах тиффани и забери счастливую открытку!' +
+      '</p>' +
+      '<button id="startBtn" class="btn-primary btn-lg" type="button">Начать приключение 🐾</button>' +
+      '<p class="fine">Проиграть нельзя · примерно 5 минут · всё для тебя</p>',
+    mount: function(root){
+      var hero = root.querySelector('#heroCat');
+      var tw = null;
+      try{
+        if (motionOK && window.gsap && hero){
+          tw = gsap.to(hero, { y: -6, duration: 1.4, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+        }
+      }catch(e){}
+
+      if (hero){
+        hero.addEventListener('click', function(){
+          purrSfx();
+          try{
+            if (motionOK && window.gsap){
+              gsap.fromTo(hero, { scale: 1.08 }, { scale: 1, duration: 0.4, ease: 'back.out(2)' });
+            }
+          }catch(e){}
+          floatHearts(hero, 4);
+        });
+      }
+
+      var startBtn = root.querySelector('#startBtn');
+      if (startBtn){
+        startBtn.addEventListener('click', function(){
+          sfx(880, 0.12);
+          go(1);
+        });
+      }
+
+      return function(){ try{ if (tw) tw.kill(); }catch(e){} };
+    }
+  };
+};
+
+/* --- 1. Клубки --- */
+SCREENS[1] = function(){
+  var total = 12;
+  var decoys = ['🪴','🧸','📚','🕯️','🧦','🪞','🧺','🪑','🖼️','☕','🛋️','🧴'];
+  var yarnIdx = shuffle([0,1,2,3,4,5,6,7,8,9,10,11]).slice(0, 3);
+  var items = [], d = 0;
+  for (var i = 0; i < total; i++){
+    if (yarnIdx.indexOf(i) !== -1) items.push({ e: '🧶', yarn: true });
+    else items.push({ e: decoys[d++ % decoys.length], yarn: false });
+  }
+  var tiles = '';
+  items.forEach(function(it, i){
+    tiles += '<button class="tile-btn" type="button" data-i="' + i + '" data-yarn="' + (it.yarn ? 1 : 0) +
+      '" aria-label="' + (it.yarn ? 'Клубок ниток' : 'Уютный предмет') + '">' + it.e + '</button>';
+  });
+
+  return {
+    html:
+      '<h2 class="title">Найди 3 клубка 🧶</h2>' +
+      '<p class="lead-sm">' + escapeHtml(CONFIG.cat) + ' разбросал клубочки по уютной комнате. Собери все три!</p>' +
+      '<div id="yarnGrid" class="grid-4">' + tiles + '</div>' +
+      '<p id="yarnCount" class="count">Найдено 0 из 3 🧶</p>' +
+      '<p id="yarnHint" class="hint" aria-live="polite">Клубки прячутся среди вещей</p>' +
+      '<div id="footer" class="footer"></div>',
+    mount: function(root){
+      var grid = root.querySelector('#yarnGrid');
+      var countEl = root.querySelector('#yarnCount');
+      var hint = root.querySelector('#yarnHint');
+      var found = 0, locked = false;
+
+      grid.addEventListener('click', function(e){
+        var btn = e.target.closest('.tile-btn');
+        if (!btn || btn.classList.contains('found') || locked) return;
+        if (btn.dataset.yarn === '1'){
+          btn.classList.add('found');
+          found++;
+          sfx(880 + found * 90, 0.12);
+          try{
+            if (motionOK && window.gsap) gsap.fromTo(btn, { scale: 1.2 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' });
+          }catch(err){}
+          countEl.textContent = 'Найдено ' + found + ' из 3 🧶';
+          hint.textContent = 'Отличный клубочек!';
+          if (found === 3){
+            locked = true;
+            countEl.textContent = 'Все 3 клубка собраны! 🎉';
+            hint.textContent = CONFIG.cat + ' уже мурчит 🐾';
+            showNext('Отлично! Клубочки у ' + CONFIG.catGen + '.', function(){ go(2); });
+          }
+        } else {
+          btn.classList.add('wiggle');
+          setTimeout(function(){ btn.classList.remove('wiggle'); }, 400);
+          sfx(210, 0.08, 'triangle');
+          hint.textContent = 'Это не клубок, но тоже мило 🙂';
+        }
+      });
+    }
+  };
+};
+
+/* --- 2. Покормить --- */
+SCREENS[2] = function(){
+  var foods = [
+    { e:'🐟', name:'Рыбка', ok:true, msg:'Мур-мур! Обожает рыбку 🐟' },
+    { e:'🥛', name:'Молочко', ok:true, msg:'Тёплое молочко — восторг!' },
+    { e:'🍗', name:'Индейка', ok:true, msg:'Ням-ням, сочная индейка!' },
+    { e:'🥒', name:'Огурец', ok:false, msg:'Ой! Огурец похож на змею, котик прыгнул в сторону 😹' },
+    { e:'🍋', name:'Лимон', ok:false, msg:'Слишком кисло для ' + CONFIG.catGen + '!' },
+    { e:'🥦', name:'Брокколи', ok:false, msg:'Полезно, но ' + CONFIG.cat + ' отвернулся 🙈' }
+  ];
+  shuffle(foods);
+
+  var htmlBtns = '';
+  foods.forEach(function(f, i){
+    htmlBtns += '<button class="tile-btn tile-auto" type="button" data-i="' + i + '">' +
+      '<span class="food-emoji">' + f.e + '</span>' +
+      '<span class="food-name">' + escapeHtml(f.name) + '</span></button>';
+  });
+
+  return {
+    html:
+      '<h2 class="title">Покорми ' + escapeHtml(CONFIG.catGen) + '</h2>' +
+      '<p class="lead-sm">Выбери 3 любимых угощения ' + escapeHtml(CONFIG.catGen) + '!</p>' +
+      '<div id="foodGrid" class="grid-3">' + htmlBtns + '</div>' +
+      '<p id="foodCount" class="count">Съедено 0 из 3 🍽️</p>' +
+      '<p id="foodHint" class="hint" aria-live="polite">Что же он любит?</p>' +
+      '<div id="footer" class="footer"></div>',
+    mount: function(root){
+      var grid = root.querySelector('#foodGrid');
+      var countEl = root.querySelector('#foodCount');
+      var hint = root.querySelector('#foodHint');
+      var eaten = 0, locked = false;
+
+      grid.addEventListener('click', function(e){
+        var btn = e.target.closest('.tile-btn');
+        if (!btn || locked || btn.classList.contains('found')) return;
+        var f = foods[parseInt(btn.dataset.i, 10)];
+        if (f.ok){
+          btn.classList.add('found');
+          eaten++;
+          sfx(800 + eaten * 110, 0.12);
+          countEl.textContent = 'Съедено ' + eaten + ' из 3 🍽️';
+          hint.textContent = f.msg;
+          if (eaten === 3){
+            locked = true;
+            countEl.textContent = 'Все 3 угощения съедены! 🎉';
+            hint.textContent = 'Ням-ням! ' + CONFIG.cat + ' полностью доволен 🐾';
+            showNext('Угощения пришлись по вкусу!', function(){ go(3); });
+          }
+        } else {
+          btn.classList.add('wiggle');
+          setTimeout(function(){ btn.classList.remove('wiggle'); }, 400);
+          sfx(200, 0.09, 'triangle');
+          hint.textContent = f.msg;
+        }
+      });
+    }
+  };
+};
+
+/* --- 3. Пазл --- */
+SCREENS[3] = function(){
+  var order = [0, 1, 2, 3];
+  do { shuffle(order); } while (order.every(function(v, i){ return v === i; }));
+
+  function tilesHtml(){
+    var h = '';
+    for (var i = 0; i < 4; i++){
+      h += '<button class="ptile" type="button" data-pos="' + i + '" aria-label="Часть портрета ' + (i + 1) + '"></button>';
+    }
+    return h;
+  }
+
+  return {
+    html:
+      '<h2 class="title">Собери портрет ' + escapeHtml(CONFIG.catGen) + ' 👑</h2>' +
+      '<p class="lead-sm">Нажми на две плитки, чтобы поменять их местами. Подсказка: ушки наверху, ошейник внизу!</p>' +
+      '<div id="puzzle" class="puzzle-wrap">' + tilesHtml() + '</div>' +
+      '<p id="puzzleHint" class="hint" aria-live="polite">Выбери первую плитку</p>' +
+      '<div id="footer" class="footer"></div>',
+    mount: function(root){
+      var grid = root.querySelector('#puzzle');
+      var hint = root.querySelector('#puzzleHint');
+      var sel = null, locked = false;
+
+      function paint(){
+        var tiles = grid.querySelectorAll('.ptile');
+        tiles.forEach(function(el){
+          var pos = parseInt(el.dataset.pos, 10);
+          el.style.backgroundImage = 'url("' + PUZZLE_URL + '")';
+          el.style.backgroundSize = '200% 200%';
+          el.style.backgroundRepeat = 'no-repeat';
+          el.style.backgroundPosition = POSITIONS[order[pos]];
+        });
+      }
+      paint();
+
+      grid.addEventListener('click', function(e){
+        var t = e.target.closest('.ptile');
+        if (!t || locked) return;
+        var pos = parseInt(t.dataset.pos, 10);
+
+        if (sel === null){
+          sel = pos;
+          t.classList.add('selected');
+          sfx(620, 0.07);
+          hint.textContent = 'Теперь выбери вторую плитку';
+          return;
+        }
+        if (sel === pos){
+          sel = null;
+          t.classList.remove('selected');
+          hint.textContent = 'Выбери первую плитку';
+          return;
+        }
+
+        var tmp = order[sel]; order[sel] = order[pos]; order[pos] = tmp;
+        sel = null;
+        paint();
+        grid.querySelectorAll('.ptile').forEach(function(el){ el.classList.remove('selected'); });
+        sfx(760, 0.1);
+
+        try{
+          if (motionOK && window.gsap){
+            gsap.fromTo(grid.querySelectorAll('.ptile'), { scale: 0.92 }, { scale: 1, duration: 0.28, ease: 'back.out(2)' });
+          }
+        }catch(err){}
+
+        if (order.every(function(v, i){ return v === i; })){
+          locked = true;
+          hint.textContent = 'Ура! Портрет ' + CONFIG.catGen + ' собран идеально! 🎉';
+          fireConfetti({ particleCount: 45, spread: 65, origin: { y: 0.6 }, colors: ['#0ABAB5','#81D8D0','#FFE066','#FF7B93'] });
+          showNext('Какой красивый ' + CONFIG.cat + '!', function(){ go(4); });
+        }
+      });
+    }
+  };
+};
+
+/* --- 4. Лабиринт --- */
+SCREENS[4] = function(){
+  var MAZE = [
+    '.#....',
+    '.#.##.',
+    '....#.',
+    '##.#..',
+    '...##.',
+    '.#....'
+  ];
+  var pos = { r: 0, c: 0 };
+  var goal = { r: 5, c: 5 };
+  var locked = false;
+
+  function draw(){
+    var g = document.getElementById('maze');
+    if (!g) return;
+    var h = '';
+    for (var r = 0; r < 6; r++){
+      for (var c = 0; c < 6; c++){
+        var wall = MAZE[r].charAt(c) === '#';
+        var isCat = pos.r === r && pos.c === c;
+        var isGoal = goal.r === r && goal.c === c;
+        var cls = 'cell' + (wall ? ' wall' : '') + (isCat ? ' cat' : '') + (isGoal ? ' goal' : '');
+        var content = isCat ? '🐈' : (isGoal ? '🐟' : '');
+        h += '<div class="' + cls + '"' + (wall ? ' aria-hidden="true"' : '') + '>' + content + '</div>';
+      }
+    }
+    g.innerHTML = h;
+  }
+
+  function move(dr, dc){
+    if (locked) return;
+    var nr = pos.r + dr, nc = pos.c + dc;
+    if (nr < 0 || nr > 5 || nc < 0 || nc > 5) return;
+    if (MAZE[nr].charAt(nc) === '#') return;
+    pos.r = nr; pos.c = nc;
+    draw();
+    sfx(540, 0.06);
+    if (pos.r === goal.r && pos.c === goal.c){
+      locked = true;
+      var hint = document.getElementById('mazeHint');
+      if (hint) hint.textContent = CONFIG.cat + ' добрался до рыбки! 🐟';
+      fireConfetti({ particleCount: 35, spread: 55, origin: { y: 0.65 }, colors: ['#0ABAB5','#81D8D0','#FFE066'] });
+      showNext('Рыбка поймана!', function(){ go(5); });
+    }
+  }
+
+  function onKey(e){
+    var k = e.key;
+    if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight'){
+      e.preventDefault();
+      if (k === 'ArrowUp') move(-1, 0);
+      else if (k === 'ArrowDown') move(1, 0);
+      else if (k === 'ArrowLeft') move(0, -1);
+      else move(0, 1);
+    }
+  }
+
+  return {
+    html:
+      '<h2 class="title">Проведи ' + escapeHtml(CONFIG.catGen) + ' к рыбке 🐟</h2>' +
+      '<p class="lead-sm">Управляй стрелками на клавиатуре или кнопками ниже. Обходи бирюзовые стенки!</p>' +
+      '<div id="maze" class="maze-grid"></div>' +
+      '<div id="dpad" class="dpad" role="group" aria-label="Управление котиком">' +
+        '<div></div><button type="button" class="dpad-btn" data-dir="up" aria-label="Вверх">↑</button><div></div>' +
+        '<button type="button" class="dpad-btn" data-dir="left" aria-label="Влево">←</button>' +
+        '<button type="button" class="dpad-btn" data-dir="down" aria-label="Вниз">↓</button>' +
+        '<button type="button" class="dpad-btn" data-dir="right" aria-label="Вправо">→</button>' +
+      '</div>' +
+      '<p id="mazeHint" class="hint" aria-live="polite">Иди вниз и вправо!</p>' +
+      '<div id="footer" class="footer"></div>',
+    mount: function(root){
+      draw();
+      var dpad = root.querySelector('#dpad');
+      dpad.addEventListener('click', function(e){
+        var b = e.target.closest('button[data-dir]');
+        if (!b) return;
+        var d = b.dataset.dir;
+        if (d === 'up') move(-1, 0);
+        else if (d === 'down') move(1, 0);
+        else if (d === 'left') move(0, -1);
+        else move(0, 1);
+      });
+      document.addEventListener('keydown', onKey);
+      return function(){ document.removeEventListener('keydown', onKey); };
+    }
+  };
+};
+
+/* --- 5. Прятки --- */
+SCREENS[5] = function(){
+  var decoys = ['🪴','🧸','📚','🕯️','🧦','🪞','🧺','🪑','🖼️','☕','🛋️'];
+  var total = 12;
+  var catIdx = Math.floor(Math.random() * total);
+  var tiles = '';
+  for (var i = 0; i < total; i++){
+    var isCat = i === catIdx;
+    var em = isCat ? '🐱' : decoys[i % decoys.length];
+    tiles += '<button class="tile-btn" type="button" data-i="' + i + '" data-cat="' + (isCat ? 1 : 0) +
+      '" aria-label="' + (isCat ? 'Котик' : 'Уютный предмет') + '">' + em + '</button>';
+  }
+  var catR = Math.floor(catIdx / 4), catC = catIdx % 4;
+
+  return {
+    html:
+      '<h2 class="title">Найди ' + escapeHtml(CONFIG.catGen) + ' 🐾</h2>' +
+      '<p class="lead-sm">' + escapeHtml(CONFIG.cat) + ' спрятался среди уютных вещей. Нажми на того, кто прячется!</p>' +
+      '<div id="hideGrid" class="grid-4">' + tiles + '</div>' +
+      '<p id="hideHint" class="hint" aria-live="polite">Где же он?</p>' +
+      '<div id="footer" class="footer"></div>',
+    mount: function(root){
+      var grid = root.querySelector('#hideGrid');
+      var hint = root.querySelector('#hideHint');
+      var locked = false;
+
+      grid.addEventListener('click', function(e){
+        var btn = e.target.closest('.tile-btn');
+        if (!btn || locked || btn.classList.contains('found')) return;
+        var idx = parseInt(btn.dataset.i, 10);
+        if (btn.dataset.cat === '1'){
+          locked = true;
+          btn.classList.add('found');
+          sfx(920, 0.14);
+          try{
+            if (motionOK && window.gsap) gsap.fromTo(btn, { scale: 1.25, rotate: -6 }, { scale: 1, rotate: 0, duration: 0.4, ease: 'back.out(2)' });
+          }catch(err){}
+          hint.textContent = 'Вот он! Мур-мур 🐾';
+          showNext('Нашёлся!', function(){ go(6); });
+        } else {
+          btn.classList.add('wiggle');
+          setTimeout(function(){ btn.classList.remove('wiggle'); }, 400);
+          sfx(240, 0.08, 'triangle');
+          var r = Math.floor(idx / 4), c = idx % 4;
+          var dist = Math.abs(r - catR) + Math.abs(c - catC);
+          if (dist <= 2) hint.textContent = 'Ой, рядом! Совсем тепло 🔥';
+          else if (dist <= 4) hint.textContent = 'Уже теплее 🌤️';
+          else hint.textContent = 'Холодно, поищи в другом месте ❄️';
+        }
+      });
+    }
+  };
+};
+
+/* --- 6. Добрая фраза --- */
+SCREENS[6] = function(){
+  var PHRASE = ['Ты', 'самое', 'тёплое', 'солнышко', 'на', 'свете'];
+  var words = PHRASE.slice();
+  do { shuffle(words); } while (words.every(function(w, i){ return w === PHRASE[i]; }));
+
+  var wordBtns = '';
+  words.forEach(function(w){
+    wordBtns += '<button class="word-btn" type="button" data-word="' + escapeHtml(w) + '">' + escapeHtml(w) + '</button>';
+  });
+
+  return {
+    html:
+      '<h2 class="title">Собери добрую фразу ☀️</h2>' +
+      '<p class="lead-sm">Нажимай на слова по порядку, чтобы получилось тёплое послание для тебя.</p>' +
+      '<div id="slots" class="slots"></div>' +
+      '<div id="words" class="words">' + wordBtns + '</div>' +
+      '<p id="phraseHint" class="hint" aria-live="polite">Начни со слова «Ты»</p>' +
+      '<div id="footer" class="footer"></div>',
+    mount: function(root){
+      var slotsEl = root.querySelector('#slots');
+      var wordsEl = root.querySelector('#words');
+      var hint = root.querySelector('#phraseHint');
+      var placed = 0;
+
+      function renderSlots(){
+        var h = '';
+        for (var i = 0; i < PHRASE.length; i++){
+          h += '<span class="slot-pill' + (i < placed ? ' filled' : '') + '">' + (i < placed ? escapeHtml(PHRASE[i]) : '…') + '</span>';
+        }
+        slotsEl.innerHTML = h;
+      }
+      renderSlots();
+
+      wordsEl.addEventListener('click', function(e){
+        var b = e.target.closest('.word-btn');
+        if (!b || b.disabled) return;
+        var w = b.dataset.word;
+
+        if (w === PHRASE[placed]){
+          b.disabled = true;
+          b.classList.add('used');
+          placed++;
+          renderSlots();
+          sfx(760 + placed * 45, 0.1);
+          if (placed === PHRASE.length){
+            hint.textContent = '«' + PHRASE.join(' ') + '» — и это чистая правда! 💙';
+            fireConfetti({ particleCount: 40, spread: 60, origin: { y: 0.65 }, colors: ['#0ABAB5','#81D8D0','#FFE066'] });
+            showNext('Какие чудесные слова!', function(){ go(7); });
+          } else {
+            hint.textContent = 'Отлично! Продолжай.';
+          }
+        } else {
+          b.classList.add('wiggle');
+          setTimeout(function(){ b.classList.remove('wiggle'); }, 400);
+          sfx(220, 0.08, 'triangle');
+          hint.textContent = 'Почти! Попробуй другое слово.';
+        }
+      });
+    }
+  };
+};
+
+/* --- 7. Финал --- */
+SCREENS[7] = function(){
+  return {
+    html:
+      '<div id="finalWrap" class="final-wrap">' +
+        '<div id="heroFinal" class="final-cat">' + catSVG(155) + '</div>' +
+        '<h2 class="title">' + escapeHtml(CONFIG.name) + ', спасибо, что играла! 💙</h2>' +
+        '<p class="lead-sm">' + escapeHtml(CONFIG.cat) + ' в восторге: клубки собраны, рыбка съедена, портрет на месте, а фраза — самая тёплая.</p>' +
+        '<div class="lucky-card">' +
+          '<div class="lucky-num" id="luckyNum">' + escapeHtml(CONFIG.lucky) + '</div>' +
+          '<p class="lucky-title">Твоё счастливое число</p>' +
+          '<p class="lucky-sub">Пусть сегодня и всегда оно приносит удачу и улыбку.</p>' +
+        '</div>' +
+        '<div class="final-actions">' +
+          '<button id="petBtn" class="btn-primary" type="button">Погладить ' + escapeHtml(CONFIG.catGen) + ' 🐾</button>' +
+          '<button id="copyBtn" class="btn-ghost" type="button">Скопировать послание 💌</button>' +
+          '<button id="againBtn" class="btn-ghost" type="button">Пройти заново ↻</button>' +
+        '</div>' +
+        '<p id="purrCount" class="count" aria-live="polite"></p>' +
+      '</div>',
+    mount: function(root){
+      var wrap = root.querySelector('#finalWrap');
+      var heroEl = root.querySelector('#heroFinal');
+      var countEl = root.querySelector('#purrCount');
+      var pets = 0;
+      var timers = [];
+
+      fireConfetti({ particleCount: 90, spread: 75, origin: { y: 0.55 }, colors: ['#0ABAB5','#81D8D0','#FFE066','#FF7B93','#FFD6BA'] });
+      timers.push(setTimeout(function(){
+        fireConfetti({ particleCount: 50, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#0ABAB5','#FF7B93'] });
+        fireConfetti({ particleCount: 50, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#81D8D0','#FFE066'] });
+      }, 220));
+
+      var tw = null;
+      try{
+        if (motionOK && window.gsap && heroEl){
+          tw = gsap.to(heroEl, { y: -7, duration: 1.3, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+        }
+      }catch(e){}
+
+      root.querySelector('#petBtn').addEventListener('click', function(){
+        pets++;
+        purrSfx();
+        countEl.textContent = 'мур-мур ×' + pets + ' 💙';
+        try{
+          if (motionOK && window.gsap && heroEl){
+            gsap.fromTo(heroEl, { scale: 1.08, rotate: -2 }, { scale: 1, rotate: 0, duration: 0.4, ease: 'back.out(2.2)' });
+          }
+        }catch(e){}
+        floatHearts(wrap, 5);
+      });
+
+      root.querySelector('#copyBtn').addEventListener('click', function(){
+        copyText(CONFIG.name + ', спасибо, что играла! ' + CONFIG.cat +
+          ' передаёт мур-мур 💙 Твоё счастливое число: ' + CONFIG.lucky + '.');
+      });
+
+      root.querySelector('#againBtn').addEventListener('click', function(){
+        go(0);
+      });
+
+      return function(){
+        timers.forEach(function(t){ clearTimeout(t); });
+        try{ if (tw) tw.kill(); }catch(e){}
+      };
+    }
+  };
+};
+
+/* ==================== БУФЕР ОБМЕНА ==================== */
+function copyText(t){
+  function fallback(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = t;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, t.length);
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta);
+      toast(ok ? 'Скопировано! 💙' : 'Не удалось скопировать 🙈');
+    }catch(e){ toast('Не удалось скопировать 🙈'); }
+  }
+  try{
+    if (navigator.clipboard && window.isSecureContext){
+      var p = navigator.clipboard.writeText(t);
+      if (p && p.then) p.then(function(){ toast('Скопировано! 💙'); }, fallback);
+      else fallback();
+    } else {
+      fallback();
+    }
+  }catch(e){ fallback(); }
+}
+
+/* ==================== МОДАЛКА (замена confirm) ==================== */
+function askConfirm(message, onYes){
+  var back = document.createElement('div');
+  back.className = 'modal-backdrop';
+  back.innerHTML = '<div class="modal" role="dialog" aria-modal="true">' +
+    '<p></p>' +
+    '<div class="modal-actions">' +
+      '<button class="btn-ghost" type="button" data-a="no">Отмена</button>' +
+      '<button class="btn-primary" type="button" data-a="yes">Да, заново</button>' +
+    '</div></div>';
+  back.querySelector('p').textContent = message;
+  document.body.appendChild(back);
+
+  function close(){
+    if (back.parentNode) back.parentNode.removeChild(back);
+    document.removeEventListener('keydown', onKey);
+  }
+  function onKey(e){ if (e.key === 'Escape') close(); }
+  document.addEventListener('keydown', onKey);
+
+  back.addEventListener('click', function(e){
+    if (e.target === back){ close(); return; }
+    var b = e.target.closest('button[data-a]');
+    if (!b) return;
+    if (b.dataset.a === 'yes'){ close(); onYes(); }
+    else close();
+  });
+  try{ back.querySelector('[data-a="yes"]').focus({ preventScroll: true }); }catch(e){}
+}
+
+/* ==================== ВЕРХНИЕ КНОПКИ ==================== */
+var soundBtn = document.getElementById('soundBtn');
+function updateSoundUI(){
+  if (!soundBtn) return;
+  soundBtn.textContent = state.sound ? '🔊' : '🔈';
+  soundBtn.setAttribute('aria-pressed', String(state.sound));
+  soundBtn.setAttribute('aria-label', state.sound ? 'Выключить звук' : 'Включить звук');
+}
+if (soundBtn){
+  soundBtn.addEventListener('click', function(){
+    state.sound = !state.sound;
+    saveState();
+    updateSoundUI();
+    if (state.sound){ getCtx(); sfx(880, 0.1); }
+  });
+}
+
+var resetBtn = document.getElementById('resetBtn');
+if (resetBtn){
+  resetBtn.addEventListener('click', function(){
+    askConfirm('Начать квест заново? Прогресс сбросится.', function(){
+      go(0);
+    });
+  });
+}
+
+/* ==================== СТАРТ ==================== */
+(function init(){
+  try{
+    var saved = loadState();
+    if (saved) state = saved;
+    updateSoundUI();
+    go(state.step);
+  }catch(e){
+    try{ go(0); }catch(e2){}
+  }
+})();
+
+})();
+</script>
+</body>
+</html>
